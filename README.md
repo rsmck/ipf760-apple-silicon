@@ -2,7 +2,7 @@
 
 ## Purpose and Project Intent
 
-This project is an independently developed, unofficial macOS printer driver for the Canon imagePROGRAF iPF760 large-format printer.
+This project is an independently developed, unofficial, native arm64 macOS CUPS driver for the Canon imagePROGRAF iPF760 large-format printer, with a Free Layout companion app.
 
 It exists to restore compatibility between modern operating systems and otherwise functional hardware for which the original equipment manufacturer (OEM), Canon, no longer provides contemporary macOS driver support.
 
@@ -13,6 +13,32 @@ NB: The code itself is heavily AI-generated.
 It is presented AS-IS and without any warranty or support.
 
 **No copyright, patent, trademark or other intellectual property infringement is intended.**
+
+## Build and install
+
+```
+make -C driver
+sudo make -C driver install
+lpadmin -p iPF760 -E -v ipf760://<printer-ip> -P /Library/Printers/PPDs/Contents/Resources/CN760N.ppd
+make -C freelayout && make -C freelayout install
+```
+
+## How it prints
+
+```
+app -> PDF -> ipf760pdftopdl -> cgpdftoraster -> rastertoipf760 -> backend -> printer
+```
+
+`rastertoipf760` writes a CPCA job envelope around GARO (PJL header + HP-RTL style RGB raster, PackBits).
+The printer does its own ink separation.
+
+Written for interoperability. The colour tables and PPD under `driver/` are derived from data in Canon's
+own driver, published for interoperability under Article 6 of Directive 2009/24/EC.
+
+| Part | Folder |
+|---|---|
+| CUPS filters, backend (LPD on TCP 515), PPD, colour tables | `driver/` |
+| Free Layout pre-filter, login agent, SwiftUI app | `freelayout/`, `driver/src/ipf760freelayout.c` |
 
 ## Development Methodology
 
